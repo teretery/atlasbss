@@ -61,7 +61,7 @@
   "materials_enzymes": true,
   "materials_oil": true,
   "materials_redextract": true,
-  "materials_snowflake": true,
+  "materials_snowflake": false,
   "materials_tropicaldrink": true,
   "mondo": true,
   "mondo_loot": true,
