@@ -1,11 +1,19 @@
 const Cannon = require("@s/movement/pathfinding/paths/cannon")
 const UseToy = require("@s/movement/pathfinding/paths/toys")
+const UsePortal = require("@s/movement/pathfinding/paths/portal")
 
 type Handler = (Vector3) -> boolean
 type CannonTime = { read Delay: number, read Duration: number }
 
 const handlers: { [string]: Handler? } = {
 	KingBeetle = require("@s/movement/pathfinding/paths/kingbeetle"),
+	BluePortal = function(target: Vector3): boolean
+		return UsePortal("Blue Portal", target)
+	end,
+	RedPortal = function(target: Vector3): boolean
+		return UsePortal("Red Portal", target)
+	end,
+	BlueCannon = require("@s/movement/pathfinding/paths/blue_cannon"),
 }
 
 const groups = {
@@ -21,9 +29,6 @@ for _, group in groups do
 end
 
 const toy_names: { [string]: string? } = {
-	BluePortal = "Blue Portal",
-	RedPortal = "Red Portal",
-	BlueCannon = "Blue Cannon",
 	YellowCannon = "Yellow Cannon",
 	Slingshot = "Slingshot",
 }

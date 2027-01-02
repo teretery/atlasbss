@@ -3,8 +3,9 @@ const Utils = require("@s/library/utils")
 
 return UI.Tab("Settings", Utils.SettingsIcon, {
 	UI.Folder("Movement", {
-		UI.Switch("Use Red Cannon", "cannon", false),
+		UI.Switch("Use Red Cannon", "cannon", true),
 		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
+		UI.Switch("Use Portals", "portals", true),
 	}, { Enabled = true }),
 
 	UI.Folder("Settings", {

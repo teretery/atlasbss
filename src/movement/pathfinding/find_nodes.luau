@@ -23,18 +23,33 @@ params.FilterType = Enum.RaycastFilterType.Include
 const START_LIMIT = 100
 const START_LIMIT_SQ = START_LIMIT * START_LIMIT
 
+-- The start node must be on roughly the same level as the player: picking a
+-- node far below (player standing on a platform/roof) made the first walk
+-- segment head horizontally toward a point in the air far underfoot.
+const START_MAX_VERTICAL = 12
+const DESTINATION_MAX_VERTICAL = 20
+
 const function FindNodes(
 	start: Vector3,
 	destination: Vector3?,
 	points: Types.Waypoints,
-	blocked_nodes: Types.BlockedNodes?
+	blocked_nodes: Types.BlockedNodes?,
+	start_max_vertical: number?,
+	start_raycast: boolean?
 ): (number?, number?)
 	if points == Waypoints then
 		const nearest = nearest_index or BuildNearestIndex(Waypoints)
 		nearest_index = nearest
 
-		const from = nearest(start, START_LIMIT, params, blocked_nodes)
-		return from, if from and destination then nearest(destination, nil, nil, blocked_nodes) else nil
+		const from = nearest(
+			start,
+			START_LIMIT,
+			if start_raycast == false then nil else params,
+			blocked_nodes,
+			if start_max_vertical then start_max_vertical else START_MAX_VERTICAL
+		)
+		return from,
+			if destination then nearest(destination, nil, params, blocked_nodes, DESTINATION_MAX_VERTICAL) else nil
 	end
 
 	local start_serial: number?

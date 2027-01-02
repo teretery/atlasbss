@@ -78,7 +78,8 @@ const function WalkTo(
 	spatial: boolean?,
 	next_target: Vector3?,
 	route_start_y: number?,
-	farm_path: boolean?
+	farm_path: boolean?,
+	max_time: number?
 ): boolean
 	const limit = radius * radius
 	const bounded = not route_start_y and not farm_path
@@ -86,6 +87,11 @@ const function WalkTo(
 	local elapsed, stuck = 0, 0
 	local last = root.Position
 	local pos = last
+	-- progress watchdog (only with max_time): fail fast when the character
+	-- stops getting closer to the target (wall slide, orbiting, oscillation)
+	-- instead of looping until an edge or obstacle happens to unstick it
+	local best_sq = math.huge
+	local no_progress = 0
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
 		const dx, dz = x - pos.X, z - pos.Z
@@ -102,13 +108,25 @@ const function WalkTo(
 			end
 		end
 
-		if (bounded and elapsed >= 6) or stuck > 0.1 or horizontal == 0 then
+		if (bounded and elapsed >= 6) or (max_time and elapsed >= max_time) or stuck > 0.1 or horizontal == 0 then
 			break
 		end
 
 		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
 		const dt = PreRender:Wait()
 		elapsed += dt
+
+		if max_time then
+			if horizontal < best_sq - 9 then
+				best_sq = horizontal
+				no_progress = 0
+			else
+				no_progress += dt
+				if no_progress > 1.4 then
+					break
+				end
+			end
+		end
 
 		pos = root.Position
 		if elapsed > 0.2 and (pos - last).Magnitude < 0.1 then

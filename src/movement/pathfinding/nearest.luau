@@ -63,7 +63,8 @@ const function visit(
 	best: number?,
 	best_sq: number,
 	params: RaycastParams?,
-	blocked_nodes: Types.BlockedNodes?
+	blocked_nodes: Types.BlockedNodes?,
+	max_vertical: number?
 ): (number?, number)
 	const entry, axis = node.Entry, node.Axis
 	local near, far = node.Left, node.Right
@@ -76,7 +77,7 @@ const function visit(
 	end
 
 	if near then
-		best, best_sq = visit(near, point, best, best_sq, params, blocked_nodes)
+		best, best_sq = visit(near, point, best, best_sq, params, blocked_nodes, max_vertical)
 	end
 
 	if not (split_sq <= best_sq) then
@@ -88,13 +89,14 @@ const function visit(
 	if
 		distance_sq < best_sq
 		and not (blocked_nodes and blocked_nodes[entry.Id])
+		and not (max_vertical and math.abs(delta.Y) > max_vertical)
 		and not (params and workspace:Raycast(point, delta, params))
 	then
 		best, best_sq = entry.Id, distance_sq
 	end
 
 	if far and split_sq <= best_sq then
-		return visit(far, point, best, best_sq, params, blocked_nodes)
+		return visit(far, point, best, best_sq, params, blocked_nodes, max_vertical)
 	end
 
 	return best, best_sq
@@ -107,12 +109,18 @@ return function(points: { Vector3 })
 	end
 
 	const root = build(entries)
-	return function(point: Vector3, limit: number?, params: RaycastParams?, blocked: Types.BlockedNodes?): number?
+	return function(
+		point: Vector3,
+		limit: number?,
+		params: RaycastParams?,
+		blocked: Types.BlockedNodes?,
+		max_vertical: number?
+	): number?
 		if not root then
 			return nil
 		end
 
 		const radius = limit or math.huge
-		return (visit(root, point, nil, radius * radius, params, blocked))
+		return (visit(root, point, nil, radius * radius, params, blocked, max_vertical))
 	end
 end

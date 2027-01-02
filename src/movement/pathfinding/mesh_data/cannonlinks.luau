@@ -1,10 +1,4 @@
 return {
-	[2725] = {
-		[382] = "BluePortal",
-	},
-	[2726] = {
-		[1916] = "RedPortal",
-	},
 	[2798] = {
 		[70] = "Bamboo Field",
 		[326] = "Blue Flower Field",
@@ -104,6 +98,6 @@ return {
 		[2252] = "YellowCannon",
 	},
 	[3288] = {
-		[714] = "BlueCannon",
+		[2861] = "BlueCannon",
 	},
 }
